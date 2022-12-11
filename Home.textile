@@ -45,24 +45,24 @@ val = get_param(cmd, "duration");
 if (val):
     duration = atoi(val);
 
-`client_port_str[0] = '\0';`
-`val = get_param(cmd, "clientport");`
+client_port_str[0] = '\0';
+val = get_param(cmd, "clientport");
 
-`val = get_param(cmd, "reverse");`
-`if (val)`
-     `reverse = atoi(val);`
+val = get_param(cmd, "reverse");
+if (val)
+     reverse = atoi(val);
 
-`tos[0] = '\0';`
-`val = get_param(cmd, "DSCP");`
-`if (val):`
-    `dscp = atoi(val);`
-    `if (dscp < 0 || dscp > 63):`
-        `return ERROR`
-    `" -S 0x%02x", dscp << 2`
-`if (domain_name):`
-    `dscp = get_dscp_from_policy_table(dut, ipv6 ? IPV6 : IPV4,`
-                                      `domain_name, src_ip,`
-                                      `dst_port, src_port);`
-    `if (dscp != -1)`
-        `" -S 0x%02x", dscp << 2`
-`if (domain_name)`
+tos[0] = '\0';
+val = get_param(cmd, "DSCP");
+if (val):
+    dscp = atoi(val);
+    if (dscp < 0 || dscp > 63):
+        return ERROR
+    " -S 0x%02x", dscp << 2
+if (domain_name):
+    dscp = get_dscp_from_policy_table(dut, ipv6 ? IPV6 : IPV4,
+                                      domain_name, src_ip,
+                                      dst_port, src_port);
+    if (dscp != -1)
+        " -S 0x%02x", dscp << 2
+if (domain_name)
