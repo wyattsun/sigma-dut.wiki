@@ -1,0 +1,68 @@
+Welcome to the sigma-dut wiki!
+cmd_traffic_start_iperf
+
+val = get_param(cmd, "mode");
+if (!val):
+    return ERROR
+server = strcasecmp(val, "server") == 0;
+
+iptype = "";
+val = get_param(cmd, "iptype");
+if val:
+    if (strcasecmp(val, "ipv6") == 0 || strcasecmp(val, "version6") == 0)
+        iptype = "-6";
+        ipv6 = 1;
+    else
+        iptype = "-4";
+        ipv6 = 0;
+
+port_str[0] = '\0';
+val = get_param(cmd, "port");`
+if val:
+    val = get_param(cmd, "port");
+
+proto = "";
+val = get_param(cmd, "transproto");
+if (val && strcasecmp(val, "udp") == 0)
+                proto = "-u";
+
+bitrate[0] = '\0';
+val = get_param(cmd, "bitrate");
+if val:
+    snprintf(bitrate, sizeof(bitrate), " -b %s", val);
+
+dst = get_param(cmd, "destination");
+if (dst && !ipv6 && !is_ip_addr(dst)):
+    domain_name = dst;
+else if (dst && ipv6 && !is_ipv6_addr(dst)):
+    domain_name = dst;
+
+if (!server && !dst):
+    return ERROR
+
+duration = 0;
+val = get_param(cmd, "duration");
+if (val):
+    duration = atoi(val);
+
+`client_port_str[0] = '\0';`
+`val = get_param(cmd, "clientport");`
+
+`val = get_param(cmd, "reverse");`
+`if (val)`
+     `reverse = atoi(val);`
+
+`tos[0] = '\0';`
+`val = get_param(cmd, "DSCP");`
+`if (val):`
+    `dscp = atoi(val);`
+    `if (dscp < 0 || dscp > 63):`
+        `return ERROR`
+    `" -S 0x%02x", dscp << 2`
+`if (domain_name):`
+    `dscp = get_dscp_from_policy_table(dut, ipv6 ? IPV6 : IPV4,`
+                                      `domain_name, src_ip,`
+                                      `dst_port, src_port);`
+    `if (dscp != -1)`
+        `" -S 0x%02x", dscp << 2`
+`if (domain_name)`
