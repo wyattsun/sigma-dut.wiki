@@ -1,5 +1,4 @@
-Welcome to the sigma-dut wiki!
-cmd_traffic_start_iperf
+cmd_traffic_start_iperf()
 
 val = get_param(cmd, "mode");
 if (!val):
@@ -32,6 +31,15 @@ if val:
     snprintf(bitrate, sizeof(bitrate), " -b %s", val);
 
 dst = get_param(cmd, "destination");
+pos = dst ? strchr(dst, '%') : NULL;
+if (pos)
+    *pos++ = '\0';
+    ifname = pos;
+else if (dut->ndpe)
+    ifname = "nan0";
+else
+    ifname = get_station_ifname(dut);
+
 if (dst && !ipv6 && !is_ip_addr(dst)):
     domain_name = dst;
 else if (dst && ipv6 && !is_ipv6_addr(dst)):
@@ -47,6 +55,16 @@ if (val):
 
 client_port_str[0] = '\0';
 val = get_param(cmd, "clientport");
+if (val)
+    src_port = atoi(val);
+    get_ip_addr(ifname, ipv6, src_ip, sizeof(src_ip))
+    if (ipv6)
+        snprintf(buf, sizeof(buf), "%s%%%s", src_ip, ifname);
+    else
+        snprintf(buf, sizeof(buf), "%s", src_ip);
+
+    snprintf(client_port_str, sizeof(client_port_str),
+        " -B %s --cport %d", buf, src_port);
 
 val = get_param(cmd, "reverse");
 if (val)
@@ -66,3 +84,19 @@ if (domain_name):
     if (dscp != -1)
         " -S 0x%02x", dscp << 2
 if (domain_name)
+
+
+if (server)
+    "iperf3 -s %s %s > %s/sigma_dut-iperf &\n"
+    "echo $! > %s/sigma_dut-iperf-pid\n",
+    port_str, iptype,
+        dut->sigma_tmpdir, dut->sigma_tmpdir);
+else
+    if (ipv6)
+        snprintf(buf, sizeof(buf), "%s%%%s", dst, ifname);
+    else
+        snprintf(buf, sizeof(buf), "%s", dst);
+    "iperf3 -c %s -t %d %s %s%s %s%s%s%s > %s/sigma_dut-iperf &\n"
+    "echo $! > %s/sigma_dut-iperf-pid\n",
+    buf, duration, iptype, proto, bitrate, port_str, client_port_str, tos, reverse ? " -R" : "",
+        dut->sigma_tmpdir, dut->sigma_tmpdir)
